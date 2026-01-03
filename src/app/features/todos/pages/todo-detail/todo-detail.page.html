@@ -1,0 +1,118 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/todos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Editar Tarea</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onDelete()" color="danger">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div *ngIf="todo()" class="flex flex-col gap-4 max-w-2xl mx-auto">
+    <ion-card>
+      <ion-card-content>
+        <div class="flex flex-col gap-4">
+          <ion-input
+            label="Título"
+            labelPlacement="stacked"
+            [value]="editedTodo().title"
+            (ionInput)="updateTitle($event)"
+            placeholder="Título de la tarea"
+            required
+          >
+          </ion-input>
+
+          <ion-textarea
+            label="Descripción"
+            labelPlacement="stacked"
+            [value]="editedTodo().description"
+            (ionInput)="updateDescription($event)"
+            placeholder="Detalles adicionales..."
+            rows="4"
+          >
+          </ion-textarea>
+
+          <ion-item lines="none">
+            <ion-toggle
+              [checked]="editedTodo().completed"
+              (ionChange)="updateCompleted($event)"
+            >
+              <ion-label>Completada</ion-label>
+            </ion-toggle>
+          </ion-item>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <div class="flex flex-col gap-4">
+          <ion-select
+            label="Prioridad"
+            labelPlacement="stacked"
+            [value]="editedTodo().priority"
+            (ionChange)="updatePriority($event)"
+          >
+            <ion-select-option
+              *ngFor="let priority of priorities"
+              [value]="priority"
+            >
+              {{ priority }}
+            </ion-select-option>
+          </ion-select>
+
+          <ion-select
+            label="Categoría"
+            labelPlacement="stacked"
+            [value]="editedTodo().category"
+            (ionChange)="updateCategory($event)"
+          >
+            <ion-select-option
+              *ngFor="let category of categories"
+              [value]="category"
+            >
+              {{ category }}
+            </ion-select-option>
+          </ion-select>
+
+          <div>
+            <ion-label class="text-sm font-semibold mb-2 block"
+              >Fecha de vencimiento</ion-label
+            >
+            <ion-datetime
+              presentation="date"
+              [value]="formatDate(editedTodo().dueDate)"
+              (ionChange)="updateDueDate($event)"
+              class="border rounded-lg"
+            >
+            </ion-datetime>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="todo()">
+      <ion-card-content>
+        <div class="text-sm text-gray-600 dark:text-gray-400">
+          <p>
+            <strong>Creada:</strong> {{ todo()!.createdAt | date:'medium' }}
+          </p>
+          <p>
+            <strong>Actualizada:</strong> {{ todo()!.updatedAt | date:'medium'
+            }}
+          </p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" (click)="onSave()" size="large" class="mt-4">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Guardar Cambios
+    </ion-button>
+  </div>
+</ion-content>

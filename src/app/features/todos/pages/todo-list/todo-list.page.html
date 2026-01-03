@@ -1,0 +1,121 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title class="font-bold">Mis Tareas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleFilters()">
+        <ion-icon slot="icon-only" name="filter-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar *ngIf="showFilters()">
+    <div class="px-4 py-2">
+      <div class="flex gap-2 mb-2 flex-wrap">
+        <ion-chip
+          *ngFor="let priority of priorities"
+          [outline]="selectedPriority() !== priority"
+          [color]="selectedPriority() === priority ? 'primary' : 'medium'"
+          (click)="selectedPriority.set(selectedPriority() === priority ? undefined : priority)"
+        >
+          <ion-label>{{ priority }}</ion-label>
+        </ion-chip>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <ion-chip
+          *ngFor="let category of categories"
+          [outline]="selectedCategory() !== category"
+          [color]="selectedCategory() === category ? 'secondary' : 'medium'"
+          (click)="selectedCategory.set(selectedCategory() === category ? undefined : category)"
+        >
+          <ion-label>{{ category }}</ion-label>
+        </ion-chip>
+      </div>
+      <ion-button fill="clear" size="small" (click)="clearFilters()">
+        Limpiar filtros
+      </ion-button>
+    </div>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <div class="flex gap-4 px-4 py-2 items-center">
+      <div class="flex gap-2 items-center">
+        <ion-icon
+          name="stats-chart-outline"
+          class="text-primary-500"
+        ></ion-icon>
+        <span class="text-sm">
+          <strong>{{ stats().pending }}</strong> pendientes
+        </span>
+      </div>
+      <div class="flex gap-2 items-center">
+        <ion-badge color="success">{{ stats().completed }}</ion-badge>
+        <span class="text-sm">completadas</span>
+      </div>
+    </div>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      [value]="searchTerm()"
+      (ionInput)="onSearchChange($event)"
+      placeholder="Buscar tareas..."
+      animated="true"
+    >
+    </ion-searchbar>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment (ionChange)="onSegmentChange($event)">
+      <ion-segment-button
+        value="all"
+        [class.segment-button-checked]="currentSegment() === 'all'"
+      >
+        <ion-label>Todas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button
+        value="pending"
+        [class.segment-button-checked]="currentSegment() === 'pending'"
+      >
+        <ion-label>Pendientes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button
+        value="completed"
+        [class.segment-button-checked]="currentSegment() === 'completed'"
+      >
+        <ion-label>Completadas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-list *ngIf="filteredTodos().length > 0; else emptyState" class="py-2">
+    <app-todo-item
+      *ngFor="let todo of filteredTodos(); trackBy: trackByTodoId"
+      [todo]="todo"
+      (toggle)="onToggleTodo($event)"
+      (delete)="onDeleteTodo($event)"
+      (edit)="onEditTodo($event)"
+    >
+    </app-todo-item>
+  </ion-list>
+
+  <ng-template #emptyState>
+    <app-empty-state
+      icon="checkmark-done-circle"
+      title="No hay tareas"
+      message="Comienza agregando una nueva tarea con el botón +"
+    >
+    </app-empty-state>
+  </ng-template>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openAddModal()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

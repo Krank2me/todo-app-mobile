@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Reglas para desarrollo - PERMITIR TODO (solo para testing)
+    // ⚠️ CAMBIAR ANTES DE PRODUCCIÓN
+    match /{document=**} {
+      allow read, write: if true;
+    }
+    
+    // Reglas para producción con autenticación (comentadas)
+    // Descomenta estas reglas cuando implementes Firebase Auth
+    /*
+    match /todos/{todoId} {
+      // Solo usuarios autenticados pueden leer sus propios todos
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      
+      // Solo usuarios autenticados pueden crear todos
+      allow create: if request.auth != null && 
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['title', 'completed', 'createdAt', 'updatedAt']);
+      
+      // Solo el dueño puede actualizar sus todos
+      allow update: if request.auth != null && 
+                       request.auth.uid == resource.data.userId &&
+                       request.resource.data.userId == resource.data.userId;
+      
+      // Solo el dueño puede eliminar sus todos
+      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+    */
+  }
+}

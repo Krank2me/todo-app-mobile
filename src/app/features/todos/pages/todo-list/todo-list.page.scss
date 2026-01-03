@@ -1,0 +1,17 @@
+ion-toolbar {
+  --background: var(--ion-background-color);
+}
+
+ion-segment {
+  --background: var(--ion-color-light);
+}
+
+ion-fab-button {
+  --background: var(--ion-color-primary);
+  --color: white;
+}
+
+ion-chip {
+  cursor: pointer;
+  user-select: none;
+}
